@@ -589,6 +589,9 @@ class Stickman {
 	pickTarget() {
 		let best = null, bd = Infinity;
 
+		// A war given up: nobody fights any more
+		if (this.w.over?.surrendered !== undefined) return void (this.target = null);
+
 		for (const s of this.w.stickmen) {
 			// In the arena, a foe down on the ground is still the one he stands over
 			if (s.team === this.team || s.dead || (!s.alive() && !this.w.arena)) continue;
@@ -903,6 +906,14 @@ class Stickman {
 			if (t < 0.45) P = mix(I, Wd, easeOut(t / 0.45));
 			else if (t < 0.68) P = mix(Wd, S, easeIn((t - 0.45) / 0.23));
 			else P = mix(S, I, easeInOut(clamp((t - 0.68) / 0.32, 0, 1)));
+		}
+		// Given up: both hands high over his head, a little shaky
+		if (this.w.gaveUp(this.team)) {
+			const shake = Math.sin(this.w.time * 9 + this.slot) * 0.06;
+
+			a[2] = -PI / 2 - 0.4 + shake;
+			a[3] = a[2] - 0.15;
+			P = { ru: -PI / 2 + 0.4 - shake, rf: -PI / 2 + 0.25, off: 0, lean };
 		}
 		a[0] = -PI / 2 + P.lean;
 		a[1] = a[0] + 0.05 * Math.sin(ph * 2) * mv;
@@ -1845,6 +1856,27 @@ export class World {
 	}
 
 	/** A gladiator told what to do by his side, for a few seconds: charge, back off or guard */
+	/**
+	 * A side gives up its war: its men let go of their weapons and walk home with their hands up, everyone stands down
+	 * (no one strikes a man who's given up, no catapult flings), and the other side has won
+	 */
+	surrender(team) {
+		if (this.over || this.arena) return false;
+		for (const s of this.stickmen) {
+			Object.assign(s, { order: 'idle', post: null, target: null, atk: null });
+			if (s.team === team && s.alive()) s.body.dropWeapon();
+		}
+		this.over = { winner: 1 - team, surrendered: team };
+		this.slowmo(1.2);
+
+		return true;
+	}
+
+	/** Whether a man's side has given up: hands up, out of the fight */
+	gaveUp(team) {
+		return this.over?.surrendered === team;
+	}
+
 	shout(team, name) {
 		const man = this.arena && this.stickmen.find(s => s.team === team && s.alive());
 
@@ -2510,6 +2542,8 @@ export class World {
 			fighting: [this.fighting(0), this.fighting(1)],
 			army: [this.aliveCount(0), this.aliveCount(1)],
 			kills: [...this.stats.kills],
+			// The side that gave up its war: a white flag over its wall
+			...(this.over?.surrendered !== undefined && { gaveUp: this.over.surrendered }),
 		};
 	}
 }

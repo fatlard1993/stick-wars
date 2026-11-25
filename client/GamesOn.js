@@ -5,12 +5,10 @@ import { TEAMS } from '../rules.js';
 import { icon } from './icons.js';
 import { sitDown } from './Start.js';
 import { PENCIL } from './theme.js';
-import { Doodle } from './ui.js';
+import { Doodle, doodle, twoTap } from './ui.js';
 
 // How often the list looks again, in ms
 const LOOK_EVERY = 3000;
-// How long a bin stays armed after its first tap, waiting for the second, in ms
-const ARMED_FOR = 3000;
 
 const List = styled(
 	Component,
@@ -29,8 +27,7 @@ const List = styled(
 		& button.free { background: #ffe36e; }
 		& .game { display: inline-flex; align-items: center; gap: 4px; }
 		& .game button.bin { padding: 6px 8px; opacity: 0.55; }
-		& .game button.bin.armed { opacity: 1; background: #f4b9ad; animation: wobble 0.25s ease-in-out 2; }
-		@keyframes wobble { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
+		& .game button.bin.armed { opacity: 1; }
 	`,
 );
 
@@ -54,7 +51,7 @@ export default class GamesOn extends List {
 
 	async look() {
 		// An armed bin isn't swept away from under the finger going back for it
-		if (this.armed) return;
+		if (this.elem.querySelector('.bin.armed')) return;
 
 		const { body: games = [] } = await getGames({ invalidateAfter: 0 }).catch(() => ({}));
 		const shown = (games ?? []).filter(game => game.players?.some(({ id, online }) => online || id === localStorage.getItem(game.id)));
@@ -63,30 +60,13 @@ export default class GamesOn extends List {
 	}
 
 	bin(game) {
-		const button = new Doodle({ title: 'End this game for everyone', addClass: 'bin' });
-		const disarm = () => {
-			clearTimeout(this.armed);
-			this.armed = null;
-			button.elem.classList.remove('armed');
-		};
+		const button = doodle('trash', { title: 'End this game for everyone', size: '1.3em', addClass: 'bin' });
 
-		button.elem.append(icon('trash', { size: '1.3em' }));
-		button.elem.addEventListener('click', async () => {
-			if (!button.elem.classList.contains('armed')) {
-				clearTimeout(this.armed);
-				this.elem.querySelector('.bin.armed')?.classList.remove('armed');
-				button.elem.classList.add('armed');
-				this.armed = setTimeout(disarm, ARMED_FOR);
-
-				return;
-			}
-			disarm();
+		return twoTap(button, async () => {
 			button.elem.closest('.game')?.remove();
 			await deleteGame(game.id).catch(() => {});
 			this.look();
-		});
-
-		return button.elem;
+		}).elem;
 	}
 
 	card(game) {

@@ -28,8 +28,39 @@ export const Doodle = styled(
 		&[aria-pressed='true'], &[aria-pressed='true']:hover, &[aria-pressed='true']:focus-visible { background: #ffe36e; color: ${PENCIL}; }
 		&.big { font-size: 1.5em; padding: 10px 22px; background: #ffe36e; }
 		&.red { background: #f4b9ad; }
+		&.armed, &.armed:hover { background: #f4b9ad; animation: armed-wobble 0.25s ease-in-out 2; }
+		@keyframes armed-wobble { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
 	`,
 );
+
+/**
+ * A button for something that can't be taken back: the first tap arms it (it wobbles red) for a few seconds, the
+ * second does it
+ * @param {Doodle} button - The button
+ * @param {Function} onConfirm - What the second tap does
+ * @returns {Doodle} The button
+ */
+export const twoTap = (button, onConfirm, armedFor = 3000) => {
+	let timer = null;
+	const disarm = () => {
+		clearTimeout(timer);
+		timer = null;
+		button.elem.classList.remove('armed');
+	};
+
+	button.elem.addEventListener('click', () => {
+		if (!timer) {
+			button.elem.classList.add('armed');
+			timer = setTimeout(disarm, armedFor);
+
+			return;
+		}
+		disarm();
+		onConfirm();
+	});
+
+	return button;
+};
 
 /**
  * A doodle button: its icon, and a word or two in the hand when it needs one

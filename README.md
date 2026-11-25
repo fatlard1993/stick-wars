@@ -41,6 +41,7 @@ The field runs back into the page: men, catapults and rubble stand nearer or fur
 - **Shoot**: crew the catapult with the catapult button (C) then a tap on it, or with men picked, just tap it. It only fires with crew at it, loads faster with up to three, and sends its crew home once its last rock is thrown. Over it: whether it's aimed (the target, red until it is), its rocks, its crew (red when nobody's at it), and a hammer while it's being repaired.
 - **Aim**: T, or tap anywhere on your catapult (even past its crew): see below.
 - **Repair**: the hammer button (R), then tap the catapult or your wall; or with men picked, tap your wall. Repairers patch cracked stones and set new ones into the wall's gaps, mend a damaged catapult, and even rebuild a smashed one from its own pieces: its beams and wheels lie where they flew (they don't fade while it's down), each repairer fetches one, carries it home and sets it down, and once every piece is back they hammer it together, the bar over the wreck filling as they go. A repairer killed or sent elsewhere drops what he carries where he stands, for someone else to fetch. It fights on with whatever rocks it had.
+- **Give up**: the white flag at the end of the buttons, tapped twice (the first tap turns it red). Your men drop their weapons and walk home with their hands up, a big white flag flies over your wall, nobody strikes another blow, and the other side has won.
 
 **Picking men**: tap one, or drag a box around several (the dashed box button, A, picks everyone; Esc lets go). The count of who's picked sits by the buttons. With nobody picked, fight orders go to everyone not crewing or repairing. Tapping past your wall with men picked sends them charging.
 
@@ -60,7 +61,7 @@ So the field stays readable, the dead, cut-off parts, rubble, dropped weapons an
 
 ### Winning
 
-The last side with anyone standing wins. Then fight again with the same armies (the circling arrows), or draw new ones (the pencil). Done drawing first, you wait on the other side: its page dots and its page's clock running down show how far along it is, a pause sign if its player's page is closed (its clock stops), and their page itself, drawn line by line as they draw it. A phone's screen stays on while a game is open, from the first tap. If a player's page closes, their drawing clock and the battle wait for them. If they leave the game (the door, which asks first: the curly arrow stays, the red door goes, the red bin ends the whole game for everyone), their side is free for the next person to join, who draws their own army.
+The last side with anyone standing wins, or the side that didn't give up. Then fight again with the same armies (the circling arrows), or draw new ones (the pencil). Done drawing first, you wait on the other side: its page dots and its page's clock running down show how far along it is, a pause sign if its player's page is closed (its clock stops), and their page itself, drawn line by line as they draw it. A phone's screen stays on while a game is open, from the first tap. If a player's page closes, their drawing clock and the battle wait for them. If they leave the game (the door, which asks first: the curly arrow stays, the red door goes, the red bin ends the whole game for everyone), their side is free for the next person to join, who draws their own army.
 
 ## Gladiators
 

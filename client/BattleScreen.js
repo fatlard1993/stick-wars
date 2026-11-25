@@ -45,7 +45,7 @@ import {
 	teamInk,
 } from './paint.js';
 import { HAND, PENCIL, RED_PENCIL } from './theme.js';
-import { count, doodle } from './ui.js';
+import { count, doodle, twoTap } from './ui.js';
 
 const DUST = { stone: '#9b9488', wood: '#b98a55', sand: '#d2b77c' };
 // How far one tap of a roll arrow sends the catapult, in world units
@@ -270,6 +270,9 @@ export default class BattleScreen extends Screen {
 			doodle('base', { title: 'Go home (B)', size: '2em', onPress: () => this.order('idle') }),
 			this.crewButton,
 			this.repairButton,
+			new Component({ addClass: 'gap' }),
+			// Giving up: tapped twice, as there's no taking it back
+			(this.giveUpButton = twoTap(doodle('surrender', { title: 'Give up (tap twice)', size: '2em' }), () => act('surrender'))),
 		);
 		this.input = createInput({
 			keys: {
@@ -461,6 +464,8 @@ export default class BattleScreen extends Screen {
 			}
 			this.cur = battle;
 			this.measure(battle.bricks);
+			// Nothing left to give up once the war's decided
+			this.giveUpButton?.elem.style.setProperty('visibility', state.phase === 'battle' && battle.gaveUp === undefined ? '' : 'hidden');
 
 			// The dead can't be picked
 			const alive = new Set(this.myUnits().map(body => body.id));
@@ -591,7 +596,7 @@ export default class BattleScreen extends Screen {
 		}
 		if (state.phase !== 'over' || !state.result) return;
 
-		const { winner, stats, spared } = state.result;
+		const { winner, stats, spared, surrendered } = state.result;
 
 		// A tournament: a card of its own. Between duels, the crowd's thumb on the one just beaten, the bracket, and the next
 		// duel coming (an hourglass); once it's over, the trophy, the bracket with its champion, and another go
@@ -633,6 +638,8 @@ export default class BattleScreen extends Screen {
 			Object.assign(document.createElement('div'), { textContent: words }),
 			// A gladiator who's won enough: its name
 			...(view.fame?.[winner]?.name ? [Object.assign(document.createElement('div'), { textContent: view.fame[winner].name, style: `color: ${TEAMS[winner].ink}` })] : []),
+			// A war given up: the loser's white flag
+			...(surrendered === undefined ? [] : [icon('surrender', { size: '2.6em', color: TEAMS[surrendered].ink })]),
 			// A duel's loser: spared by the crowd, or not
 			...(spared === undefined ? [] : [icon(spared ? 'thumbUp' : 'thumbDown', { size: '2.6em', color: spared ? '#2f7a3a' : RED_PENCIL })]),
 			row(count('sword', stats.kills[0], TEAMS[0].ink), count('sword', stats.kills[1], TEAMS[1].ink)),
@@ -1606,18 +1613,23 @@ export default class BattleScreen extends Screen {
 		const fy = this.groundAt(mid) - 4, fx = mid;
 		const d = wall.team === 0 ? 1 : -1, ink = teamInk(wall.team);
 
+		// Given up: a big white flag in its place, flapping hard
+		const white = this.cur?.gaveUp === wall.team, k = white ? 1.7 : 1, flap = white ? 6 : 3;
+
 		g.strokeStyle = INK;
 		g.lineWidth = 2;
 		g.beginPath();
 		g.moveTo(fx, fy);
-		g.lineTo(fx, fy - 40);
+		g.lineTo(fx, fy - 40 * k);
 		g.stroke();
-		g.fillStyle = ink;
+		g.fillStyle = white ? '#fffdf6' : ink;
 		g.beginPath();
-		g.moveTo(fx, fy - 40);
-		g.lineTo(fx + d * (24 + Math.sin(performance.now() / 160) * 3), fy - 33);
-		g.lineTo(fx, fy - 26);
+		g.moveTo(fx, fy - 40 * k);
+		g.lineTo(fx + d * (24 + Math.sin(performance.now() / 160) * flap) * k, fy - 33 * k);
+		g.lineTo(fx, fy - 26 * k);
+		g.closePath();
 		g.fill();
+		if (white) g.stroke();
 		if (wall.rp) drawIcon(g, 'hammer', fx + d * 30, fy - 10, 20, ink);
 
 		const state = this.view?.state;
@@ -1626,13 +1638,16 @@ export default class BattleScreen extends Screen {
 		if (state?.seats[wall.team]) who = 'person';
 		else if (state?.mode === 'cpu' && wall.team === 1) who = 'robot';
 		if (!who) return;
-		drawIcon(g, who, fx, fy - 62, 30, ink);
+
+		const up = white ? 28 : 0;
+
+		drawIcon(g, who, fx, fy - 62 - up, 30, ink);
 		if (wall.team !== this.team) return;
 		g.strokeStyle = ink;
 		g.lineWidth = 2.5;
 		g.beginPath();
-		g.moveTo(fx - 14, fy - 44);
-		g.lineTo(fx + 14, fy - 44);
+		g.moveTo(fx - 14, fy - 44 - up);
+		g.lineTo(fx + 14, fy - 44 - up);
 		g.stroke();
 	}
 

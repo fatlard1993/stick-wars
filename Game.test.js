@@ -1511,3 +1511,55 @@ test('a smashed catapult is rebuilt from its own pieces: fetched home one by one
 	expect(cat.dead).toBe(false);
 	expect(world.props.filter(p => p.scrap)).toHaveLength(0);
 });
+
+test('a side that gives up its war loses it: its men drop their weapons and go home, hands up, and nobody fights on', () => {
+	const game = newGame('cpu');
+	const fox = game.addPlayer('🦊');
+	const owl = game.addPlayer('🦉');
+
+	expect(game.act(fox.id, 'surrender').error).toBe('No battle on');
+	drawEverything(game, fox.id);
+	expect(game.act(owl.id, 'surrender').error).toBe('You are watching this one');
+	// Into the thick of it: everyone charging, until the two sides are at each other
+	const ids = game.world.stickmen.filter(s => s.team === 0).map(s => s.body.id);
+	const clashing = () => game.world.stickmen.some(s => s.team === 0 && s.alive() && s.target && Math.abs(s.target.x - s.x) < 60);
+
+	game.world.auto[1] = false;
+	game.world.command(1, game.world.stickmen.filter(s => s.team === 1).map(s => s.body.id), 'charge');
+	expect(game.act(fox.id, 'order', { ids, order: 'charge' }).ok).toBe(true);
+	for (let i = 0; i < 60 * 60 && !clashing(); i++) game.world.step(DT);
+	expect(clashing()).toBe(true);
+	expect(game.act(fox.id, 'surrender').ok).toBe(true);
+	expect(game.act(fox.id, 'surrender').ok).toBe(false);
+
+	const world = game.world;
+	const mine = world.stickmen.filter(s => s.team === 0 && s.alive());
+
+	expect(mine.length).toBeGreaterThan(0);
+	expect(mine.every(s => !s.armed() && s.order === 'idle')).toBe(true);
+	expect(world.snapshot().gaveUp).toBe(0);
+
+	const alive = mine.length;
+
+	for (let i = 0; i < 60 * 8; i++) world.step(DT);
+	expect(world.stickmen.filter(s => s.team === 0 && s.alive()).length).toBe(alive);
+	expect(world.stickmen.every(s => !s.target)).toBe(true);
+	for (let i = 0; i < 200 && game.state.phase === 'battle'; i++) game.tick();
+	expect(game.state.phase).toBe('over');
+	expect(game.state.result).toMatchObject({ winner: 1, surrendered: 0 });
+
+	// Saved over and brought back, its white flag still flies
+	const back = new Game({ saveState: JSON.parse(JSON.stringify(game.toSaveState())), server: server(), logger: quiet });
+
+	back.dispose();
+	expect(back.world.snapshot().gaveUp).toBe(0);
+});
+
+test('a gladiator can\'t surrender: he yields, and the crowd decides', () => {
+	const game = newGame('cpu', 'gladiator');
+	const fox = game.addPlayer('🦊');
+
+	drawGladiator(game, fox.id);
+	expect(game.act(fox.id, 'surrender').ok).toBe(false);
+	expect(game.world.over).toBeFalsy();
+});

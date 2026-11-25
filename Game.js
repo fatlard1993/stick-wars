@@ -307,6 +307,15 @@ export default class Game extends BaseGame {
 			if (!this.world.rollCat(team, Number(x))) refuse('Not now');
 		},
 
+		// Our war given up: our men drop their weapons and go home with their hands up, and the other side wins
+		surrender(player) {
+			const team = this.teamOf(player.id);
+
+			if (this.state.phase !== 'battle' || !this.world) refuse('No battle on');
+			if (this.world.arena) refuse('A gladiator yields, never surrenders');
+			if (!this.world.surrender(team)) refuse('Not now');
+		},
+
 		// Our gladiator told what to do for a few seconds: charge, back off, or guard
 		shout(player, { stance } = {}) {
 			const team = this.teamOf(player.id);
@@ -602,7 +611,8 @@ export default class Game extends BaseGame {
 		}
 		// A finished battle plays on a few seconds (the dead fall, the crowd cheers), then holds still: nothing more to send
 		if (state.phase === 'over' && this.world.overT > END_AFTER + SETTLE) return;
-		if (state.phase === 'battle' && away.length) {
+		// (A battle already decided, won or given up, plays out even so: its end needs no one)
+		if (state.phase === 'battle' && away.length && !this.world.over) {
 			if (this.shown !== 'paused') {
 				this.shown = 'paused';
 				this.publish();
@@ -620,7 +630,12 @@ export default class Game extends BaseGame {
 		for (let i = 0; i < steps; i++) world.step(DT);
 		if (state.phase === 'battle' && world.over && world.overT > END_AFTER) {
 			// A duel's loser was spared by the crowd, or not (one killed outright has no say)
-			state.result = { winner: world.over.winner, stats: structuredClone(world.stats), ...(world.arena && { spared: Boolean(world.over.spared) }) };
+			state.result = {
+				winner: world.over.winner,
+				stats: structuredClone(world.stats),
+				...(world.arena && { spared: Boolean(world.over.spared) }),
+				...(world.over.surrendered !== undefined && { surrendered: world.over.surrendered }),
+			};
 			state.phase = 'over';
 			this.honour(world.over.winner, Boolean(world.over.spared));
 			this.armoryAfter(world);
@@ -637,7 +652,7 @@ export default class Game extends BaseGame {
 
 		this.startBattle();
 		Object.assign(this.state, { phase, result, battles });
-		this.world.over = { winner: result?.winner ?? -1, spared: result?.spared };
+		this.world.over = { winner: result?.winner ?? -1, spared: result?.spared, ...(result?.surrendered !== undefined && { surrendered: result.surrendered }) };
 		this.world.overT = Infinity;
 		this.snap = this.world.snapshot();
 	}
