@@ -34,12 +34,12 @@ const Overlay = styled(
 );
 
 /**
- * Leaving asked first: a door, what leaving costs in red (the drawings, and a duel in progress forfeited), and two big
- * doodles, stay or go. A tap outside the card, or Esc, is staying.
- * @param {object} options - { forfeits: whether leaving now loses a duel, onLeave() }
+ * Leaving asked first: a door, what leaving costs in red (the drawings, and a duel in progress forfeited), and big
+ * doodles: stay, go, or bin the whole game for everyone. A tap outside the card, or Esc, is staying.
+ * @param {object} options - { forfeits: whether leaving now loses a duel, onLeave(), onEnd() }
  */
 export default class LeavePrompt extends Overlay {
-	static schema = { forfeits: { default: false }, onLeave: { data: true } };
+	static schema = { forfeits: { default: false }, onLeave: { data: true }, onEnd: { data: true } };
 
 	build() {
 		super.build();
@@ -52,6 +52,7 @@ export default class LeavePrompt extends Overlay {
 		choices.append(
 			doodle('undo', { title: 'Stay', size: '2.4em', big: true, onPress: () => this.close() }).elem,
 			doodle('leave', { title: 'Leave', size: '2.4em', addClass: 'red', onPress: () => this.leave() }).elem,
+			doodle('trash', { title: 'End this game for everyone', size: '2.4em', addClass: 'red', onPress: () => this.end() }).elem,
 		);
 		card.append(icon('leave', { size: '4em' }), costs, choices);
 		this.elem.append(card);
@@ -63,6 +64,11 @@ export default class LeavePrompt extends Overlay {
 	leave() {
 		this.close();
 		this.options.onLeave?.();
+	}
+
+	end() {
+		this.close();
+		this.options.onEnd?.();
 	}
 
 	close() {

@@ -1,5 +1,5 @@
 import { Component, styled } from '@vanilla-bean/components';
-import { getGames } from '@fatlard1993/web-game-framework/client';
+import { deleteGame, getGames } from '@fatlard1993/web-game-framework/client';
 
 import { TEAMS } from '../rules.js';
 import { icon } from './icons.js';
@@ -9,6 +9,8 @@ import { Doodle } from './ui.js';
 
 // How often the list looks again, in ms
 const LOOK_EVERY = 3000;
+// How long a bin stays armed after its first tap, waiting for the second, in ms
+const ARMED_FOR = 3000;
 
 const List = styled(
 	Component,
@@ -25,6 +27,10 @@ const List = styled(
 		& button .what { display: inline-flex; gap: 2px; padding-right: 6px; border-right: 2px dashed ${PENCIL}55; }
 		& button .who { display: inline-flex; gap: 1px; }
 		& button.free { background: #ffe36e; }
+		& .game { display: inline-flex; align-items: center; gap: 4px; }
+		& .game button.bin { padding: 6px 8px; opacity: 0.55; }
+		& .game button.bin.armed { opacity: 1; background: #f4b9ad; animation: wobble 0.25s ease-in-out 2; }
+		@keyframes wobble { 25% { transform: rotate(-8deg); } 75% { transform: rotate(8deg); } }
 	`,
 );
 
@@ -34,8 +40,9 @@ const STYLE = { war: 'catapult', gladiator: 'helmet' };
 const MODE = { cpu: 'robot', duo: 'twoPlayers', tournament: 'bracket' };
 
 /**
- * The games on now, on the start page: each with someone in it, as pictures (war or gladiators, against whom, who's
- * there, what it's doing), and what a tap does: back into one you're in, a free side taken, or watching
+ * The games on now, on the start page: each with someone in it (or yours, left open), as pictures (war or gladiators,
+ * against whom, who's there, what it's doing), and what a tap does: back into one you're in, a free side taken, or
+ * watching. Beside each, a bin: tapped once it wobbles red, tapped again the game's gone for everyone.
  */
 export default class GamesOn extends List {
 	build() {
@@ -46,10 +53,40 @@ export default class GamesOn extends List {
 	}
 
 	async look() {
-		const { body: games = [] } = await getGames({ invalidateAfter: 0 }).catch(() => ({}));
-		const live = (games ?? []).filter(game => game.players?.some(({ online }) => online));
+		// An armed bin isn't swept away from under the finger going back for it
+		if (this.armed) return;
 
-		this.elem.replaceChildren(...live.map(game => this.card(game)));
+		const { body: games = [] } = await getGames({ invalidateAfter: 0 }).catch(() => ({}));
+		const shown = (games ?? []).filter(game => game.players?.some(({ id, online }) => online || id === localStorage.getItem(game.id)));
+
+		this.elem.replaceChildren(...shown.map(game => this.card(game)));
+	}
+
+	bin(game) {
+		const button = new Doodle({ title: 'End this game for everyone', addClass: 'bin' });
+		const disarm = () => {
+			clearTimeout(this.armed);
+			this.armed = null;
+			button.elem.classList.remove('armed');
+		};
+
+		button.elem.append(icon('trash', { size: '1.3em' }));
+		button.elem.addEventListener('click', async () => {
+			if (!button.elem.classList.contains('armed')) {
+				clearTimeout(this.armed);
+				this.elem.querySelector('.bin.armed')?.classList.remove('armed');
+				button.elem.classList.add('armed');
+				this.armed = setTimeout(disarm, ARMED_FOR);
+
+				return;
+			}
+			disarm();
+			button.elem.closest('.game')?.remove();
+			await deleteGame(game.id).catch(() => {});
+			this.look();
+		});
+
+		return button.elem;
 	}
 
 	card(game) {
@@ -78,6 +115,10 @@ export default class GamesOn extends List {
 			});
 		button.elem.append(what, who, icon(PHASE[phase] ?? 'draw', { size: '1.3em' }), icon(doing, { size: '1.5em' }));
 
-		return button.elem;
+		const card = Object.assign(document.createElement('span'), { className: 'game' });
+
+		card.append(button.elem, this.bin(game));
+
+		return card;
 	}
 }

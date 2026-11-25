@@ -1,5 +1,5 @@
 import { Component, Dialog, styled } from '@vanilla-bean/components';
-import { createSound, enterGame, exitGame } from '@fatlard1993/web-game-framework/client';
+import { createSound, deleteGame, enterGame, exitGame } from '@fatlard1993/web-game-framework/client';
 import { JoinCard, View } from '@fatlard1993/web-game-framework/ui';
 
 import { TEAMS } from '../rules.js';
@@ -208,7 +208,14 @@ export default class Play extends View {
 			appendTo: document.body,
 			forfeits: state.style === 'gladiator' && state.phase === 'battle',
 			onLeave: () => this.leaveGame(),
+			onEnd: () => this.endGame(),
 		});
+	}
+
+	// The game binned for everyone in it: their pages hear it's gone and go home
+	async endGame() {
+		await deleteGame(this.options.gameId).catch(() => {});
+		window.location.href = '#/';
 	}
 
 	async leaveGame() {
