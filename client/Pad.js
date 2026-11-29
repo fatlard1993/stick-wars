@@ -10,18 +10,17 @@ export const SHEET = '#fffdf6';
 /**
  * A drawing pad. A pen's place is measured against the pad itself, never the Whiteboard's offsetX (that's against
  * whatever element the pointer is over); off the pad it's held to the edge, where the pen lifts (see offPad). One pen at a
- * time: a palm resting on the screen doesn't draw a second line.
+ * time (the Whiteboard's singlePointer): a palm resting on the screen doesn't draw a second line.
  */
 export class Pad extends Whiteboard {
+	static prepareOptions(options) {
+		return super.prepareOptions({ singlePointer: true, ...options });
+	}
+
 	getPosition({ clientX, clientY }) {
 		const box = this.elem.getBoundingClientRect();
 
 		return { x: clamp(clientX - box.left, 0, box.width), y: clamp(clientY - box.top, 0, box.height) };
-	}
-
-	interactionInit(event) {
-		if (this._gesture.active) return;
-		super.interactionInit(event);
 	}
 
 	// Wiped for drawing again: the picture only. The Whiteboard's own clear forgets the line being drawn too, and a page
