@@ -1,6 +1,6 @@
 import { Component, styled } from '@vanilla-bean/components';
-import { act, createInput } from '@fatlard1993/web-game-framework/client';
-import { Stage } from '@fatlard1993/web-game-framework/ui';
+import { act, createInput } from '@vanilla-bean/web-game-framework/client';
+import { Stage } from '@vanilla-bean/web-game-framework/ui';
 
 import { TAU, clamp, lerp, pick, rand, segDist } from '../art.js';
 import {

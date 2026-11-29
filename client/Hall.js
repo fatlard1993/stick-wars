@@ -1,5 +1,5 @@
 import { Component, GET, Notify, styled } from '@vanilla-bean/components';
-import { createGame } from '@fatlard1993/web-game-framework/client';
+import { createGame } from '@vanilla-bean/web-game-framework/client';
 
 import { bboxOf } from '../art.js';
 import { TEAMS } from '../rules.js';

@@ -1,5 +1,5 @@
 import { Component, styled } from '@vanilla-bean/components';
-import { deleteGame, getGames } from '@fatlard1993/web-game-framework/client';
+import { deleteGame, getGames } from '@vanilla-bean/web-game-framework/client';
 
 import { TEAMS } from '../rules.js';
 import { icon } from './icons.js';

@@ -2,9 +2,9 @@
 import './theme.js';
 
 import { Page, Router } from '@vanilla-bean/components';
-import { Create, Hub } from '@fatlard1993/web-game-framework/ui';
+import { Create, Hub } from '@vanilla-bean/web-game-framework/ui';
 
-import '@fatlard1993/web-game-framework/client/socket';
+import '@vanilla-bean/web-game-framework/client/socket';
 import '@vanilla-bean/components/app/reloadOnBuild';
 
 import { ArmoryTab, CrowdTab, FallenTab, HallTab } from './Shelves.js';

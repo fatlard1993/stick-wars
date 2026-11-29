@@ -1,5 +1,5 @@
 import { Component, styled } from '@vanilla-bean/components';
-import { act } from '@fatlard1993/web-game-framework/client';
+import { act } from '@vanilla-bean/web-game-framework/client';
 
 import { DEFAULT_RAW, PAD, clamp } from '../art.js';
 import { icon } from './icons.js';

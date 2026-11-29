@@ -1,5 +1,5 @@
 import { Component, styled } from '@vanilla-bean/components';
-import { View } from '@fatlard1993/web-game-framework/ui';
+import { View } from '@vanilla-bean/web-game-framework/ui';
 
 import { icon } from './icons.js';
 import Play from './Play.js';

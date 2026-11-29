@@ -1,6 +1,6 @@
 import { Component, Notify, styled } from '@vanilla-bean/components';
-import { createGame, getGames, joinGame } from '@fatlard1993/web-game-framework/client';
-import { View } from '@fatlard1993/web-game-framework/ui';
+import { createGame, getGames, joinGame } from '@vanilla-bean/web-game-framework/client';
+import { View } from '@vanilla-bean/web-game-framework/ui';
 
 import { MODES } from '../rules.js';
 import logo from './favicon.svg';

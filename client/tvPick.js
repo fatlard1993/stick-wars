@@ -1,4 +1,4 @@
-import { getGames } from '@fatlard1993/web-game-framework/client';
+import { getGames } from '@vanilla-bean/web-game-framework/client';
 
 // Which game a TV follows: one with someone at it, a tournament first (it's game night), then a battle being fought,
 // then one being drawn for; the newest of a kind. The one it's on stays while it still has someone at it, unless a

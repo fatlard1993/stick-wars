@@ -1,6 +1,6 @@
 import { Component, Notify, styled } from '@vanilla-bean/components';
-import { JoinCard } from '@fatlard1993/web-game-framework/ui';
-import { act, createInput } from '@fatlard1993/web-game-framework/client';
+import { JoinCard } from '@vanilla-bean/web-game-framework/ui';
+import { act, createInput } from '@vanilla-bean/web-game-framework/client';
 
 import { DEFAULT_RAW, PAD, WEAPON_AREA, clamp, freshOf, pick } from '../art.js';
 import { CAT_REST, GROUND, beamScale, catGeometry } from '../field.js';

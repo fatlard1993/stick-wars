@@ -1,6 +1,6 @@
 # stick-wars
 
-A web game on `@fatlard1993/web-game-framework` and `@vanilla-bean/components`: a war of drawn armies, or a duel of two drawn gladiators. One Bun server (`server.js`) serves the page and holds every game's state; each player's page draws that state and sends what its player does. Anyone with the address can open the lobby, make a game, and join one from their phone.
+A web game on `@vanilla-bean/web-game-framework` and `@vanilla-bean/components`: a war of drawn armies, or a duel of two drawn gladiators. One Bun server (`server.js`) serves the page and holds every game's state; each player's page draws that state and sends what its player does. Anyone with the address can open the lobby, make a game, and join one from their phone.
 
 ## Running it
 
@@ -74,5 +74,11 @@ The page (`client/`):
 
 Read these before building anything the framework or the component library might already do:
 
-- `node_modules/@fatlard1993/web-game-framework/README.md`, then `docs/GETTING_STARTED.md`; `ui/README.md` for the lobby views and how to customize them.
+- `node_modules/@vanilla-bean/web-game-framework/README.md`, then `docs/GETTING_STARTED.md`; `ui/README.md` for the lobby views and how to customize them.
 - `node_modules/@vanilla-bean/components/README.md` and `docs/GETTING_STARTED.md`; every component's folder holds a `<Name>.lld.md` stating what it does and why (`components/Button/Button.lld.md`, `components/Dialog/Dialog.lld.md`, ...); the server helpers are in `app/README.md`.
+
+## The framework's rules
+
+How a game on the framework is written, its kits and what makes it feel good, kept as current as the framework itself; where a section above says otherwise, this is newer:
+
+@node_modules/@vanilla-bean/web-game-framework/GAME_RULES.md

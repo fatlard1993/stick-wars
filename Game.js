@@ -1,4 +1,4 @@
-import { Game as BaseGame, refuse } from '@fatlard1993/web-game-framework';
+import { Game as BaseGame, refuse } from '@vanilla-bean/web-game-framework';
 
 import { cleanStrokes, cpuArmy, cpuGladiator, defaultsFor, freshOf, judge, samePose, sameWeapon } from './art.js';
 import { NAMED_AT_KILLS, NAMED_AT_WINS, gladiatorName, weaponName } from './names.js';

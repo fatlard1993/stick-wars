@@ -1,6 +1,6 @@
 import { Component, Dialog, styled } from '@vanilla-bean/components';
-import { createSound, deleteGame, enterGame, exitGame } from '@fatlard1993/web-game-framework/client';
-import { JoinCard, View } from '@fatlard1993/web-game-framework/ui';
+import { createSound, deleteGame, enterGame, exitGame } from '@vanilla-bean/web-game-framework/client';
+import { JoinCard, View } from '@vanilla-bean/web-game-framework/ui';
 
 import { TEAMS } from '../rules.js';
 import { stayAwake } from './awake.js';

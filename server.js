@@ -2,7 +2,7 @@ import { existsSync, readFileSync, statSync } from 'node:fs';
 
 import { stockWeapons } from './art.js';
 
-import { Server, basicGameRoutes } from '@fatlard1993/web-game-framework';
+import { Server, basicGameRoutes } from '@vanilla-bean/web-game-framework';
 
 import Game, { ARMORY, CROWD, HALL } from './Game.js';
 

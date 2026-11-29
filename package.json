@@ -10,9 +10,15 @@
 		"test": "bun test"
 	},
 	"dependencies": {
-		"@fatlard1993/web-game-framework": "github:fatlard1993/web-game-framework#b640ec9",
-		"@vanilla-bean/components": "^7.1.0",
+		"@vanilla-bean/components": "^7.10.0",
+		"@vanilla-bean/web-game-framework": "^0.2.2",
 		"nosleep.js": "0.12.0",
 		"planck": "^1.5.1"
+	},
+	"webGame": {
+		"title": "Stick Men Wars",
+		"entry": "server.js",
+		"portVia": "env",
+		"database": "data/games.json"
 	}
 }
