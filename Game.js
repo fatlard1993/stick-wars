@@ -1,4 +1,4 @@
-import { Game as BaseGame, refuse } from '@vanilla-bean/web-game-framework';
+import { Game as BaseGame, dataPath, refuse } from '@vanilla-bean/web-game-framework';
 
 import { cleanStrokes, cpuArmy, cpuGladiator, defaultsFor, freshOf, judge, samePose, sameWeapon } from './art.js';
 import { NAMED_AT_KILLS, NAMED_AT_WINS, gladiatorName, weaponName } from './names.js';
@@ -23,9 +23,10 @@ import Shelf from './shelf.js';
 import { MOST_ENTRANTS, advance, currentPair, newBracket, newEntrant } from './tournament.js';
 import Roster from './roster.js';
 
-// The stores every game shares, each in its file under data/ (only in memory while testing): the hall of gladiators, the
-// armory of weapons players drew, and the crowd of stick men players drew, who fill the arena's stands
-const kept = file => (process.env.NODE_ENV === 'test' ? null : `data/${file}`);
+// The stores every game shares, each in a file of the game's own (only in memory while testing): the hall of gladiators,
+// the armory of weapons players drew, and the crowd of stick men players drew, who fill the arena's stands. dataPath
+// keeps a working copy's apart from the live copy's.
+const kept = file => (process.env.NODE_ENV === 'test' ? null : dataPath(file));
 
 export const HALL = new Roster(kept('gladiators.json'));
 // A weapon earns its name with its kills
