@@ -12,7 +12,6 @@
 	"dependencies": {
 		"@vanilla-bean/components": "^7.10.0",
 		"@vanilla-bean/web-game-framework": "^0.2.2",
-		"nosleep.js": "0.12.0",
 		"planck": "^1.5.1"
 	},
 	"webGame": {

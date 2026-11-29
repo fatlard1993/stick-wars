@@ -1,9 +1,8 @@
 import { Component, Dialog, styled } from '@vanilla-bean/components';
-import { createSound, deleteGame, enterGame, exitGame } from '@vanilla-bean/web-game-framework/client';
+import { createSound, deleteGame, enterGame, exitGame, stayAwake } from '@vanilla-bean/web-game-framework/client';
 import { JoinCard, View } from '@vanilla-bean/web-game-framework/ui';
 
 import { TEAMS } from '../rules.js';
-import { stayAwake } from './awake.js';
 import BattleScreen from './BattleScreen.js';
 import DrawScreen from './DrawScreen.js';
 import LeavePrompt from './LeavePrompt.js';
