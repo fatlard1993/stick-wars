@@ -35,29 +35,14 @@ export const Doodle = styled(
 
 /**
  * A button for something that can't be taken back: the first tap arms it (it wobbles red) for a few seconds, the
- * second does it
+ * second does it: the component library's Button confirm
  * @param {Doodle} button - The button
  * @param {Function} onConfirm - What the second tap does
  * @returns {Doodle} The button
  */
 export const twoTap = (button, onConfirm, armedFor = 3000) => {
-	let timer = null;
-	const disarm = () => {
-		clearTimeout(timer);
-		timer = null;
-		button.elem.classList.remove('armed');
-	};
-
-	button.elem.addEventListener('click', () => {
-		if (!timer) {
-			button.elem.classList.add('armed');
-			timer = setTimeout(disarm, armedFor);
-
-			return;
-		}
-		disarm();
-		onConfirm();
-	});
+	button.options.confirm = { armedFor, label: '❗' };
+	button.onPointerPress(onConfirm);
 
 	return button;
 };
